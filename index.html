@@ -2001,19 +2001,29 @@ const TRADES = [
   { id: 'insul', es: 'Aislamiento', en: 'Insulation', pal: ['#f783ac', '#faa2c1', '#e64980', '#fcc419'] },
   { id: 'masonry', es: 'Mampostería', en: 'Masonry', pal: ['#c92a2a', '#a61e4d', '#868e96'] },
   { id: 'conc', es: 'Concreto y estructura', en: 'Concrete & Structural', pal: ['#868e96', '#495057', '#e8590c', '#1864ab'] },
+  { id: 'demo', es: 'Demolición', en: 'Demolition', pal: ['#495057', '#c92a2a', '#868e96'] },
+  { id: 'earth', es: 'Movimiento de tierra', en: 'Earthwork & Excavation', pal: ['#8d6e63', '#6d4c41', '#a1887f'] },
+  { id: 'land', es: 'Jardinería y riego', en: 'Landscaping & Irrigation', pal: ['#2f9e44', '#66a80f', '#1971c2', '#94d82d'] },
+  { id: 'fence', es: 'Cercas', en: 'Fencing', pal: ['#5c940d', '#495057', '#a0522d'] },
+  { id: 'stucco', es: 'Stucco / EIFS', en: 'Stucco & EIFS', pal: ['#e8590c', '#d6336c', '#f08c00'] },
+  { id: 'wproof', es: 'Impermeabilización y selladores', en: 'Waterproofing & Sealants', pal: ['#1864ab', '#0b7285', '#364fc7'] },
+  { id: 'metals', es: 'Herrería y metales', en: 'Misc. Metals & Railings', pal: ['#495057', '#1c7ed6', '#868e96'] },
+  { id: 'spec', es: 'Especialidades (baños, señalización)', en: 'Specialties (Div. 10)', pal: ['#7048e8', '#ae3ec9', '#4263eb', '#1098ad'] },
+  { id: 'appl', es: 'Electrodomésticos y equipo', en: 'Appliances & Equipment', pal: ['#868e96', '#1c7ed6', '#e8590c'] },
+  { id: 'solar', es: 'Paneles solares', en: 'Solar PV', pal: ['#f59f00', '#1971c2', '#e67700'] },
   { id: 'site', es: 'Obra civil / Sitio', en: 'Civil / Site', pal: ['#343a40', '#2b8a3e', '#1971c2', '#c92a2a', '#e67700'] }
 ];
 const tradeById = id => TRADES.find(t => t.id === id);
 const tradeName = id => { const t = tradeById(id); return t ? t.es : ''; };
 // Sheet disciplines (US National CAD Standard designators) and the trades each one feeds
-const DISCS = { mech: ['mech'], plumb: ['plumb'], fire: ['fire'], elec: ['elec'], lowv: ['lowv'], arch: ['wood', 'ext', 'drywall', 'finish', 'carp', 'doors', 'roof', 'insul', 'masonry'], struct: ['conc', 'wood', 'masonry'], civil: ['site'] };
+const DISCS = { mech: ['mech'], plumb: ['plumb'], fire: ['fire'], elec: ['elec', 'solar'], lowv: ['lowv'], arch: ['wood', 'ext', 'drywall', 'finish', 'carp', 'doors', 'roof', 'insul', 'masonry', 'stucco', 'wproof', 'metals', 'spec', 'appl', 'demo'], struct: ['conc', 'wood', 'masonry', 'metals'], civil: ['site', 'earth', 'land', 'fence', 'demo'] };
 const DISC_LABEL = { mech: 'Mecánico', plumb: 'Plomería', fire: 'Incendios', elec: 'Eléctrico', lowv: 'Bajo voltaje', arch: 'Arquitectónico', struct: 'Estructural', civil: 'Civil', gen: 'General' };
 const DISC_PREFIX = { M: 'mech', H: 'mech', MH: 'mech', MP: 'mech', MD: 'mech', ME: 'mech', P: 'plumb', PL: 'plumb', PD: 'plumb', FP: 'fire', F: 'fire', FS: 'fire',
   E: 'elec', EP: 'elec', EL: 'elec', ES: 'elec', ED: 'elec', T: 'lowv', TC: 'lowv', TN: 'lowv', TY: 'lowv', LV: 'lowv', FA: 'lowv', Y: 'lowv',
   A: 'arch', AD: 'arch', AE: 'arch', I: 'arch', ID: 'arch', Q: 'arch', D: 'arch', S: 'struct', SF: 'struct', C: 'civil', CS: 'civil', CG: 'civil', CU: 'civil', CP: 'civil', L: 'civil', LS: 'civil', V: 'civil', G: 'gen', GI: 'gen', CV: 'gen' };
 const DISC_WORDS = [['fire', /FIRE PROTECTION|SPRINKLER/g], ['lowv', /FIRE ALARM|TELECOM|TECHNOLOGY|LOW VOLTAGE|SECURITY PLAN|DATA PLAN/g], ['plumb', /PLUMBING|SANITARY|DOMESTIC WATER|WASTE AND VENT/g],
   ['mech', /MECHANICAL|HVAC|DUCTWORK/g], ['elec', /ELECTRICAL|LIGHTING PLAN|POWER PLAN/g], ['struct', /STRUCTURAL|FOUNDATION PLAN|FRAMING PLAN|ROOF FRAMING|FLOOR FRAMING/g],
-  ['civil', /CIVIL|GRADING|UTILITY PLAN|SITE PLAN|EROSION/g], ['arch', /ARCHITECTURAL|REFLECTED CEILING|FINISH PLAN|DOOR SCHEDULE|ELEVATIONS?\b|WALL SECTION/g]];
+  ['civil', /CIVIL|GRADING|UTILITY PLAN|SITE PLAN|EROSION|LANDSCAPE|IRRIGATION|PLANTING/g], ['arch', /ARCHITECTURAL|REFLECTED CEILING|FINISH PLAN|DOOR SCHEDULE|ELEVATIONS?\b|WALL SECTION/g]];
 function discFromName(n) {
   const m = /^([A-Z]{1,3})[-.\s]?\d/.exec(String(n || '').toUpperCase().trim());
   if (!m) return null;
@@ -2226,6 +2236,109 @@ function tradePresets() {
     { name: 'CMU Wall 8"', type: 'linear', system: 'Masonry', material: '8x8x16 CMU', ht: 8, waste: 5, labor: 0, asm: [A('CMU block 8x8x16', 1.125, 'wall', 'EA', 0.1), A('Mortar (bag)', 0.03, 'wall', 'BAG', 0), A('Grout (cells @ 48")', 0.0025, 'wall', 'CY', 0), A('Rebar #5 vertical @ 48"', 0.25, 'wall', 'LF', 0), A('Joint reinforcing @ 16"', 0.75, 'wall', 'LF', 0)] },
     { name: 'Brick Veneer', type: 'area', system: 'Masonry', material: 'Modular brick', waste: 5, labor: 0.12, asm: [A('Brick', 6.86, 'qty', 'EA', 0), A('Mortar (bag)', 0.02, 'qty', 'BAG', 0), A('Brick tie', 0.375, 'qty', 'EA', 0)] },
     { name: 'Stone Veneer', type: 'area', system: 'Masonry', material: 'Manufactured stone', waste: 10, labor: 0.15, asm: [A('Lath & scratch coat', 1.05, 'qty', 'SF', 0.02), A('Mortar (bag)', 0.025, 'qty', 'BAG', 0)] }
+  ]);
+  add('demo', [
+    { name: 'Demo Interior Partition', type: 'linear', system: 'Selective Demolition', material: 'Studs + GWB', ht: 9, labor: 0, asm: [A('Demo labor (wall SF)', 1, 'wall', 'SF', 0.02), A('Debris', 0.004, 'wall', 'CY', 0)] },
+    { name: 'Demo Flooring', type: 'area', system: 'Selective Demolition', material: 'Carpet / VCT / tile', labor: 0.015, asm: [A('Debris', 0.003, 'qty', 'CY', 0)] },
+    { name: 'Demo Ceiling (ACT / GWB)', type: 'area', system: 'Selective Demolition', material: 'Ceiling', labor: 0.012, asm: [A('Debris', 0.004, 'qty', 'CY', 0)] },
+    { name: 'Demo Roofing (tear-off)', type: 'area', system: 'Selective Demolition', material: 'Shingles / membrane', labor: 0.012, asm: [A('Debris', 0.006, 'qty', 'CY', 0)] },
+    { name: 'Saw Cut Concrete', type: 'linear', system: 'Selective Demolition', material: 'Slab up to 6"', labor: 0.08 },
+    { name: 'Demo Concrete Slab', type: 'area', system: 'Selective Demolition', material: 'Slab 4-6"', labor: 0.05, asm: [A('Debris', 0.02, 'qty', 'CY', 0)] },
+    { name: 'Remove Door / Window', system: 'Selective Demolition', material: 'Door or window w/ frame', labor: 1 },
+    { name: 'Remove Plumbing Fixture', system: 'Selective Demolition', material: 'Fixture', labor: 1 },
+    { name: 'Dumpster 30 CY', system: 'Selective Demolition', material: 'Roll-off haul', labor: 0 }
+  ]);
+  add('earth', [
+    { name: 'Clearing & Grubbing', type: 'area', system: 'Site Preparation', material: 'Light vegetation', labor: 0.0005 },
+    { name: 'Strip Topsoil 6"', type: 'area', system: 'Earthwork', material: 'Topsoil', th: 6, labor: 0, asm: [A('Topsoil stripped', 1, 'vol', 'CY', 0.02)] },
+    { name: 'Mass Excavation (depth = thickness)', type: 'area', system: 'Earthwork', material: 'Common earth', th: 24, labor: 0, asm: [A('Excavation', 1, 'vol', 'CY', 0.03), A('Haul off (swell 25%)', 1.25, 'vol', 'CY', 0.02)] },
+    { name: 'Structural Fill / Compaction 12"', type: 'area', system: 'Earthwork', material: 'Select fill, 95% compaction', th: 12, labor: 0, asm: [A('Select fill (compacted 20%)', 1.2, 'vol', 'CY', 0.04)] },
+    { name: 'Fine Grading', type: 'area', system: 'Earthwork', material: 'Finish grade ±0.1\'', labor: 0.002 },
+    { name: 'Trench Excavation 2\' x 4\'', type: 'linear', system: 'Earthwork', material: 'Common earth', ht: 4, th: 24, labor: 0, asm: [A('Trench excavation', 1, 'vol', 'CY', 0.08), A('Backfill & compaction', 1, 'vol', 'CY', 0.06)] },
+    { name: 'Gravel Base 4"', type: 'area', system: 'Earthwork', material: '#57 stone', th: 4, labor: 0, asm: [A('Gravel', 1.15, 'vol', 'CY', 0.1)] },
+    { name: 'Erosion Control Blanket', type: 'area', system: 'Erosion Control', material: 'Straw blanket', waste: 10, labor: 0.003 },
+    { name: 'Inlet Protection', system: 'Erosion Control', material: 'Filter bag', labor: 0.5 }
+  ]);
+  add('land', [
+    { name: 'Sod', type: 'area', system: 'Planting', material: 'St. Augustine / Bermuda', waste: 5, labor: 0.006, asm: [A('Sod pallet (450 SF)', 0.0022, 'qty', 'EA', 0)] },
+    { name: 'Seed & Straw', type: 'area', system: 'Planting', material: 'Grass seed mix', waste: 5, labor: 0.001, asm: [A('Seed (lb)', 0.005, 'qty', 'LB', 0), A('Straw bale', 0.001, 'qty', 'EA', 0)] },
+    { name: 'Mulch 3"', type: 'area', system: 'Planting', material: 'Hardwood mulch', th: 3, labor: 0, asm: [A('Mulch', 1.1, 'vol', 'CY', 0.5)] },
+    { name: 'Topsoil 4" Spread', type: 'area', system: 'Planting', material: 'Screened topsoil', th: 4, labor: 0, asm: [A('Topsoil', 1.15, 'vol', 'CY', 0.15)] },
+    { name: 'Tree 2" Caliper', system: 'Planting', material: 'B&B tree', labor: 2, asm: [A('Tree stake kit', 1, 'qty', 'EA', 0.25)] },
+    { name: 'Shrub 3 Gal', system: 'Planting', material: 'Container shrub', labor: 0.3 },
+    { name: 'Landscape Edging', type: 'linear', system: 'Planting', material: 'Steel / aluminum edging', piece: 10, waste: 5, labor: 0.04 },
+    { name: 'Irrigation Lateral 3/4" PVC', type: 'linear', system: 'Irrigation', material: 'PVC Class 200', piece: 20, waste: 5, labor: 0.03, asm: [A('Trench 6" x 12"', 1, 'qty', 'LF', 0)] },
+    { name: 'Irrigation Mainline 1-1/2" PVC', type: 'linear', system: 'Irrigation', material: 'PVC Sch 40', piece: 20, waste: 5, labor: 0.05 },
+    { name: 'Spray Head', system: 'Irrigation', material: '4" pop-up', labor: 0.3, asm: [A('Swing pipe & fittings', 1, 'qty', 'EA', 0)] },
+    { name: 'Rotor Head', system: 'Irrigation', material: 'Gear-drive rotor', labor: 0.4 },
+    { name: 'Irrigation Valve & Box', system: 'Irrigation', material: '1" valve', labor: 1.5 },
+    { name: 'Irrigation Controller', system: 'Irrigation', material: '12-zone smart', labor: 3 },
+    { name: 'Pavers', type: 'area', system: 'Hardscape', material: 'Concrete pavers', waste: 10, labor: 0.12, asm: [A('Base gravel 4"', 0.0123, 'qty', 'CY', 0), A('Bedding sand 1"', 0.0031, 'qty', 'CY', 0), A('Edge restraint', 1, 'perim', 'LF', 0.02)] }
+  ]);
+  add('fence', [
+    { name: 'Chain Link Fence 6\'', type: 'linear', system: 'Fencing', material: 'Galv. 9 ga', piece: 50, waste: 5, labor: 0.12, asm: [A('Line post @ 10\'', 0.1, 'qty', 'EA', 0.3), A('Top rail', 1, 'qty', 'LF', 0), A('Post concrete (bag)', 0.2, 'qty', 'BAG', 0)] },
+    { name: 'Wood Privacy Fence 6\'', type: 'linear', system: 'Fencing', material: 'PT pine / cedar', waste: 5, labor: 0.2, asm: [A('Post 4x4 @ 8\'', 0.125, 'qty', 'EA', 0.3), A('Rail 2x4 (3 rails)', 3, 'qty', 'LF', 0), A('Picket 1x6x6\'', 2.2, 'qty', 'EA', 0), A('Post concrete (bag)', 0.25, 'qty', 'BAG', 0)] },
+    { name: 'Vinyl Fence 6\'', type: 'linear', system: 'Fencing', material: 'Vinyl privacy', piece: 8, waste: 3, labor: 0.18, asm: [A('Post 5x5 vinyl', 0.125, 'qty', 'EA', 0.3), A('Post concrete (bag)', 0.25, 'qty', 'BAG', 0)] },
+    { name: 'Ornamental Aluminum Fence 4\'', type: 'linear', system: 'Fencing', material: 'Powder-coated aluminum', piece: 6, waste: 3, labor: 0.15 },
+    { name: 'Fence Gate (single)', system: 'Fencing', material: 'Walk gate 4\'', labor: 2 },
+    { name: 'Fence Gate (double drive)', system: 'Fencing', material: 'Drive gate 12\'', labor: 4 }
+  ]);
+  add('stucco', [
+    { name: 'Stucco 3-Coat 7/8"', type: 'area', system: 'Stucco', material: 'Portland cement plaster', waste: 10, labor: 0.09, asm: [A('Metal lath 2.5 lb', 1.05, 'qty', 'SF', 0), A('WRB 2 layers', 2.1, 'qty', 'SF', 0.003), A('Stucco mix (80 lb bag)', 0.06, 'qty', 'BAG', 0)] },
+    { name: 'Stucco 1-Coat System', type: 'area', system: 'Stucco', material: 'One-coat stucco', waste: 10, labor: 0.06, asm: [A('Lath', 1.05, 'qty', 'SF', 0), A('One-coat mix (bag)', 0.04, 'qty', 'BAG', 0)] },
+    { name: 'EIFS 2" EPS', type: 'area', system: 'EIFS', material: 'Drainable EIFS', waste: 10, labor: 0.1, asm: [A('EPS board 2"', 1.05, 'qty', 'SF', 0), A('Base coat & mesh', 1.05, 'qty', 'SF', 0), A('Finish coat (pail)', 0.007, 'qty', 'EA', 0)] },
+    { name: 'Casing Bead / Stop', type: 'linear', system: 'Stucco Accessories', material: 'Galv. / vinyl', piece: 10, waste: 10, labor: 0.03 },
+    { name: 'Weep Screed', type: 'linear', system: 'Stucco Accessories', material: 'Galv. / vinyl', piece: 10, waste: 10, labor: 0.03 },
+    { name: 'Control Joint', type: 'linear', system: 'Stucco Accessories', material: 'Vinyl / zinc', piece: 10, waste: 10, labor: 0.04 },
+    { name: 'Corner Aid / Corner Bead', type: 'linear', system: 'Stucco Accessories', material: 'Galv. / vinyl', piece: 10, waste: 10, labor: 0.03 }
+  ]);
+  add('wproof', [
+    { name: 'Below-Grade Waterproofing', type: 'area', system: 'Waterproofing', material: 'Fluid-applied membrane', waste: 10, labor: 0.02, asm: [A('Drainage board', 1.05, 'qty', 'SF', 0.005)] },
+    { name: 'Foundation Dampproofing', type: 'area', system: 'Waterproofing', material: 'Asphalt emulsion', waste: 10, labor: 0.008 },
+    { name: 'Foundation Drain 4" Perforated', type: 'linear', system: 'Waterproofing', material: 'Perforated pipe in sock', piece: 10, waste: 5, labor: 0.05, asm: [A('Drain gravel', 0.05, 'qty', 'CY', 0)] },
+    { name: 'Shower / Wet Area Membrane', type: 'area', system: 'Waterproofing', material: 'Liquid / sheet membrane', waste: 10, labor: 0.04 },
+    { name: 'Joint Sealant (backer rod + caulk)', type: 'linear', system: 'Sealants', material: 'Polyurethane / silicone', waste: 10, labor: 0.04, asm: [A('Sealant (tube 10 oz)', 0.05, 'qty', 'EA', 0), A('Backer rod', 1, 'qty', 'LF', 0)] },
+    { name: 'Firestopping Penetration', system: 'Firestopping', material: 'UL listed system', labor: 0.5 }
+  ]);
+  add('metals', [
+    { name: 'Guardrail / Railing Steel', type: 'linear', system: 'Railings', material: 'Painted steel', waste: 0, labor: 0.75 },
+    { name: 'Handrail Wall-Mounted', type: 'linear', system: 'Railings', material: 'Steel pipe 1-1/2"', waste: 5, labor: 0.3, asm: [A('Wall bracket @ 4\'', 0.25, 'qty', 'EA', 0.1)] },
+    { name: 'Steel Stair (per flight)', system: 'Steel Stairs', material: 'Pan stair w/ rails', labor: 24 },
+    { name: 'Steel Lintel', type: 'linear', system: 'Misc. Metals', material: 'Galv. angle', waste: 5, labor: 0.2 },
+    { name: 'Pipe Bollard 6"', system: 'Misc. Metals', material: 'Concrete-filled', labor: 2, asm: [A('Bollard cover', 1, 'qty', 'EA', 0.2), A('Concrete (bag)', 4, 'qty', 'BAG', 0)] },
+    { name: 'Ladder / Roof Hatch Ladder', system: 'Misc. Metals', material: 'Steel ladder', labor: 4 }
+  ]);
+  add('spec', [
+    { name: 'Toilet Partition (per stall)', system: 'Toilet Partitions', material: 'Powder-coated steel / HDPE', labor: 3 },
+    { name: 'Urinal Screen', system: 'Toilet Partitions', material: 'HDPE', labor: 1 },
+    { name: 'Grab Bar Set (36" + 42")', system: 'Toilet Accessories', material: 'Stainless steel', labor: 0.75 },
+    { name: 'Toilet Paper Dispenser', system: 'Toilet Accessories', material: 'Stainless steel', labor: 0.3 },
+    { name: 'Paper Towel Dispenser', system: 'Toilet Accessories', material: 'Stainless steel', labor: 0.4 },
+    { name: 'Soap Dispenser', system: 'Toilet Accessories', material: 'Stainless steel', labor: 0.25 },
+    { name: 'Mirror', system: 'Toilet Accessories', material: '24x36 framed', labor: 0.4 },
+    { name: 'Baby Changing Station', system: 'Toilet Accessories', material: 'Wall-mounted', labor: 1 },
+    { name: 'Room Sign ADA', system: 'Signage', material: 'Tactile / braille', labor: 0.25 },
+    { name: 'Corner Guard', type: 'linear', system: 'Wall Protection', material: 'Vinyl / stainless', waste: 5, labor: 0.1 },
+    { name: 'Lockers (per opening)', system: 'Lockers', material: 'Steel', labor: 0.5 },
+    { name: 'Markerboard / Tackboard', system: 'Visual Display', material: '4x8', labor: 1 }
+  ]);
+  add('appl', [
+    { name: 'Refrigerator', system: 'Appliances', material: 'Residential', labor: 1 },
+    { name: 'Range / Cooktop', system: 'Appliances', material: 'Residential', labor: 1.5 },
+    { name: 'Range Hood', system: 'Appliances', material: 'Ducted', labor: 2 },
+    { name: 'Dishwasher', system: 'Appliances', material: 'Built-in', labor: 2 },
+    { name: 'Microwave', system: 'Appliances', material: 'Over-the-range', labor: 1 },
+    { name: 'Washer / Dryer', system: 'Appliances', material: 'Pair', labor: 1.5 },
+    { name: 'Window Blinds', system: 'Window Treatment', material: 'Horizontal / roller', labor: 0.5 }
+  ]);
+  add('solar', [
+    { name: 'Solar Module 400 W', system: 'Solar PV', material: 'Mono PERC', tags: ['PV'], labor: 0.75, asm: [A('Rail (LF)', 7, 'qty', 'LF', 0.03), A('Roof attachment / flashing', 2, 'qty', 'EA', 0.25), A('Mid/end clamp', 2, 'qty', 'EA', 0)] },
+    { name: 'Solar Array Area', type: 'area', system: 'Solar PV', material: 'Modules ~21.5 SF each', labor: 0, asm: [A('Solar module 400 W', 0.0465, 'qty', 'EA', 0.75), A('Rail', 0.33, 'qty', 'LF', 0.03), A('Roof attachment', 0.09, 'qty', 'EA', 0.25)] },
+    { name: 'String Inverter', system: 'Solar PV', material: '7.6 kW', tags: ['INV'], labor: 4 },
+    { name: 'Microinverter / Optimizer', system: 'Solar PV', material: 'Per module', labor: 0.25 },
+    { name: 'PV Conduit & Wire', type: 'linear', system: 'Solar PV', material: 'EMT 3/4" + PV wire', piece: 10, waste: 10, labor: 0.07 },
+    { name: 'AC Disconnect / Rapid Shutdown', system: 'Solar PV', material: 'NEMA 3R', labor: 2 },
+    { name: 'Battery Storage', system: 'Solar PV', material: '13.5 kWh', labor: 6 }
   ]);
   add('conc', [
     { name: 'Slab on Grade 4"', type: 'area', system: 'Concrete', material: '3000 psi', th: 4, labor: 0.02, asm: [A('Concrete 3000 psi', 1.05, 'vol', 'CY', 0.4), A('WWF 6x6 W1.4xW1.4', 1.1, 'qty', 'SF', 0.002), A('Vapor barrier 10 mil', 1.1, 'qty', 'SF', 0.001), A('Base course 4"', 0.0123, 'qty', 'CY', 0)] },
